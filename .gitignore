@@ -1,0 +1,31 @@
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Raw NSE archives: bulk downloads, reconstructible via rebuild_data.py.
+# Everything under data/processed and data/metadata IS tracked — the
+# advertised reproduction path reads it directly.
+/data/raw/
+!/data/raw/.gitkeep
+
+# Generated run output. The frozen audit pack under outputs/audits is tracked;
+# timestamped runs and sensitivity sweeps are not.
+/outputs/runs/
+/outputs/sensitivity/
+
+# Operating system files
+.DS_Store
+Thumbs.db

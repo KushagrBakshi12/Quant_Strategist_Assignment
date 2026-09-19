@@ -1,0 +1,13 @@
+# Exact versions verified to reproduce FINAL_BASELINE_V1 on Python 3.11.6:
+#   1,568 trading days / 896 events / gross NAV 28,387,988.25
+#
+# This is the reproduction contract. requirements.txt and pyproject.toml declare
+# compatible ranges; this file pins what was actually tested.
+pandas==3.0.0
+numpy==2.4.1
+scipy==1.15.3
+pyarrow==23.0.1
+requests==2.32.5
+matplotlib==3.10.3
+tqdm==4.67.1
+yfinance==0.2.54

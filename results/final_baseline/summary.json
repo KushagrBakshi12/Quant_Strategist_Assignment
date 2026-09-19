@@ -1,0 +1,13 @@
+{
+  "baseline": "FINAL_BASELINE_V1",
+  "sizing_mode": "FIXED",
+  "max_assignment_pct_per_symbol": 0.1,
+  "starting_capital": 20000000,
+  "ending_gross_nav": 28387988.25,
+  "events": 896,
+  "total_return": 0.4193994125,
+  "cagr": 0.05691461100268391,
+  "max_drawdown": -0.09722826413065877,
+  "terminal_reconciliation": 0.0,
+  "strict_prior_option_marks": 16
+}

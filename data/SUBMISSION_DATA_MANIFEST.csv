@@ -1,0 +1,26 @@
+path,category,required_for_normal_strategy_run,rebuildable,upstream_dependencies,provenance
+data/metadata/required_raw_sessions.csv,SUBMITTED_RESEARCH_INPUT,yes,no,none,Frozen exchange-session calendar
+data/metadata/required_vix_sessions.csv,SUBMITTED_RESEARCH_INPUT,no,no,none,Frozen India VIX observation calendar
+data/metadata/dividend_evidence.csv,SUBMITTED_RESEARCH_INPUT,yes,no,none,Dated public dividend evidence from final audit
+data/metadata/corporate_actions/option_rights_adjustments.csv,SUBMITTED_RESEARCH_INPUT,yes,no,none,Verified BHARTIARTL rights terms and sale evidence
+data/metadata/corporate_actions/nse_corporate_actions_raw.parquet,SUBMITTED_RESEARCH_INPUT,yes,no,none,Curated NSE corporate-action source table
+data/metadata/universe_frozen_reference.csv,SUBMITTED_RESEARCH_INPUT,no,no,none,Frozen 70 annual selections and scores for rebuild validation
+data/processed/lot_sizes/lot_size_regimes_2020_2026.parquet,SUBMITTED_RESEARCH_INPUT,yes,no,contract metadata and researched exceptions,Historical lot regimes with source and confidence
+data/metadata/corporate_actions/corporate_actions.parquet,SUBMITTED_PROCESSED_DATA,yes,yes,nse_corporate_actions_raw.parquet,Normalized split bonus and dividend actions
+data/processed/cash_bhavcopy_2020_2026.parquet,SUBMITTED_PROCESSED_DATA,yes,conditional,flat NSE CASH ZIP sessions,Frozen canonical CASH table
+data/processed/fo_bhavcopy_2020_2026.parquet,RECONSTRUCTION_ONLY,no,yes,public NSE F&O archives,Full canonical F&O table intentionally omitted from compact submission
+data/processed/dividends_2020_2026.parquet,SUBMITTED_PROCESSED_DATA,yes,yes,corporate_actions.parquet,Normalized cash dividends
+data/processed/universe/liquidity_diagnostics.parquet,SUBMITTED_PROCESSED_DATA,no,yes,canonical F&O and universe frozen reference,Formation-year liquidity metrics
+data/processed/universe/universe_schedule.parquet,SUBMITTED_PROCESSED_DATA,no,yes,F&O diagnostics and frozen reference,70 lagged annual selections
+data/processed/options/dynamic_option_chain.parquet,SUBMITTED_PROCESSED_DATA,no,conditional,F&O CASH lots dividends and universe,Original candidate chain for point-in-time reconstruction
+data/processed/options/point_in_time_option_chain.parquet,SUBMITTED_PROCESSED_DATA,yes,yes,dynamic chain dividends and dated evidence,Frozen FINAL_BASELINE_V1 point-in-time chain
+data/processed/options/contract_marks.parquet,SUBMITTED_PROCESSED_DATA,yes,yes,full canonical F&O plus baseline and submitted delta-sensitivity positions,Compact exact-contract marks: 69832 observations across 1237 contracts for the frozen baseline and submitted delta sensitivities
+data/processed/benchmarks/nifty50_tri_2020_2026.parquet,SUBMITTED_PROCESSED_DATA,no,yes,official NSE Indices TRI endpoint,Official total-return benchmark
+data/processed/benchmarks/india_vix_2020_2026.parquet,SUBMITTED_PROCESSED_DATA,no,yes,Yahoo ^INDIAVIX and required VIX calendar,India VIX stress-context data
+data/raw/cash/,OPTIONAL_RAW_CACHE,no,yes,NSE CASH archive,Replaceable daily ZIP and year-organized files
+data/raw/fo/,OPTIONAL_RAW_CACHE,no,yes,NSE F&O archive,Replaceable daily ZIP and year-organized files
+data/raw/lot_sizes/,NOT_REQUIRED_FOR_SUBMISSION,no,no,submitted lot-regime research artifact,Historical lot-source working cache
+data/metadata/contract_metadata/daily_contract_files/,NOT_REQUIRED_FOR_SUBMISSION,no,no,submitted lot-regime research artifact,Bulky original contract gzip source cache
+data/processed/nifty50_2020_2026.parquet,NOT_REQUIRED_FOR_SUBMISSION,no,yes,public price index,Price index not the official TRI used by research
+outputs/runs/,GENERATED_OUTPUT,no,yes,normal strategy runner,Reproducible run results
+outputs/audits/,NOT_REQUIRED_FOR_SUBMISSION,no,conditional,submitted research and processed inputs,Historical audit provenance and frozen comparison outputs

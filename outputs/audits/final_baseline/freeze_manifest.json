@@ -1,0 +1,32 @@
+{
+  "baseline": "FINAL_BASELINE_V1",
+  "frozen": true,
+  "manifest_version": 2,
+  "window": [
+    "2020-03-02",
+    "2026-06-30"
+  ],
+  "initial_capital_inr": 20000000,
+  "trading_days": 1568,
+  "events": 896,
+  "gross_final_nav_inr": 28387988.25,
+  "frozen_outputs_sha256": {
+    "_comment": "The reproduction contract. A fresh run must byte-match these.",
+    "results/final_baseline/events.csv": "8583578f9d499291df21ed0c1e922a505b5290ee928fbdf5c5dde946c80cbce8",
+    "results/final_baseline/daily_nav.csv": "cb62306f3daf56f9924329c55c1edcf997be1f11660187509c6035b3a2ed3452"
+  },
+  "frozen_inputs_sha256": {
+    "_comment": "Immutable research inputs the frozen outputs were produced from.",
+    "data/processed/options/point_in_time_option_chain.parquet": "24410a6eabd051f3b9035ef75b08b18799a14ff3b2c5809a2b10b13730c310fc",
+    "data/processed/options/dynamic_option_chain.parquet": "d98d38ecfddb5ad1ffe700e59da9ad6426534985f8ce79bc47a08d2044b48589",
+    "data/processed/dividends_2020_2026.parquet": "0fc07111e15e9c877854bf9456030d63647d03d4287d5a585e00a629c6c9da40",
+    "data/metadata/dividend_evidence.csv": "e50d105f449fbac02d19271329640e3c3f04d37e978992940629b92d53725643",
+    "data/metadata/corporate_actions/option_rights_adjustments.csv": "b7eaf9207325c4747765e86ee69c6f77a1986d10bcd9d2f7a579fd9f4ae4bd22"
+  },
+  "engine_source_sha256": {
+    "_comment": "Provenance only, NOT a gate. Regenerate with tools/verify_manifest.py --regenerate-source-hashes after any intentional code change.",
+    "src/brindco_wheel/baseline_v4.py": "7e511e007e68df26334096c9964a6221890a2d658b734c1cc3a9792896b99ba2",
+    "src/brindco_wheel/dividend_pit.py": "17c74d8277775a9acdd9c83c8fb7874d840f53d18e380e51846cbb050b044039",
+    "src/brindco_wheel/economics.py": "1a1e9829b26205bc0aaa63d384114b6ee0ffc3aa62810c934f954cc06a2c72c0"
+  }
+}

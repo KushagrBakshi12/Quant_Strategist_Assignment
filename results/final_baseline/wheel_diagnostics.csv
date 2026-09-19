@@ -1,0 +1,2 @@
+csp_cycles,assignments,assignment_rate,covered_calls,callaways,callaway_rate,premium_capture_ratio,premium_capture_definition,average_put_premium,average_call_premium,total_premium,put_premium,call_premium
+245,57,0.23265306122448978,200,47,0.235,0.7601005828972599,Premium on options expiring OTM divided by premium on all settled options; terminal open sales excluded,9770.101836734695,8733.086000000001,4140292.15,2393674.95,1746617.2000000002

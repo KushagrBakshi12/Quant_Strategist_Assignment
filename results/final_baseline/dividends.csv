@@ -1,0 +1,53 @@
+symbol,ex_date,shares_held,dividend_per_share,dividend_cashflow,purpose
+AXISBANK,2022-07-07,1200,1.0,1200.0,Dividend - Rs 1 Per Share
+AXISBANK,2025-07-04,625,1.0,625.0,Dividend - Re 1 Per Sh
+BAJFINANCE,2026-06-30,750,6.0,4500.0,Dividend - Rs 6 Per Share
+BANKBARODA,2025-06-06,2925,8.35,24423.75,Dividend - Rs 8.35 Per Share
+BANKBARODA,2026-06-05,2925,8.5,24862.5,Dividend - Rs 8.50 Per Share
+BHARTIARTL,2020-08-06,1851,2.0,3702.0,Dividend - Rs 2 Per Share
+BHARTIARTL,2022-08-01,936,3.0,2808.0,Dividend - Rs 3 Per Share
+BHARTIARTL,2023-08-11,936,4.0,3744.0,Dividend - Rs 4 Per Share
+BHARTIARTL,2024-08-07,936,8.0,7488.0,Dividend - Rs 8 Per Share
+BHARTIARTL,2025-07-18,936,16.0,14976.0,Dividend - Rs 16 Per Share
+HDFCBANK,2022-05-12,550,15.5,8525.0,Dividend - Rs 15.50 Per Share
+HDFCBANK,2024-05-10,550,19.5,10725.0,Dividend - Rs 19.50 Per Share
+HDFCBANK,2026-06-19,550,13.0,7150.0,Dividend - Rs 13 Per Share
+INDUSINDBK,2021-08-17,400,5.0,2000.0,Dividend - Rs 5 Per Share
+INDUSINDBK,2022-08-11,400,8.5,3400.0,Annual General Meeting/Dividend - Rs 8.50 Per Share
+INDUSINDBK,2023-06-02,400,14.0,5600.0,Dividend - Rs 14 Per Share
+INDUSINDBK,2024-06-28,400,16.5,6600.0,Dividend - Rs 16.50 Per Share
+INDUSINDBK,2026-06-25,400,1.5,600.0,Dividend - Rs 1.50 Per Share
+INFY,2022-05-31,300,16.0,4800.0,Annual General Meeting/Dividend - Rs 16 Per Share
+INFY,2022-10-27,300,16.5,4950.0,Interim Dividend - Rs 16.50 Per Share
+INFY,2023-06-02,300,17.5,5250.0,Annual General Meeting/Dividend - Rs 17.50 Per Share
+INFY,2023-10-25,300,18.0,5400.0,Interim Dividend - Rs 18 Per Share
+INFY,2024-05-31,300,8.0,2400.0,Annual General Meeting/Special Dividend - Rs 8 Per Share /Dividend - Rs 20 Per Share
+INFY,2024-10-29,300,21.0,6300.0,Interim Dividend - Rs 21 Per Share
+INFY,2025-05-30,300,22.0,6600.0,Dividend - Rs 22 Per Share
+INFY,2025-10-27,300,23.0,6900.0,Interim Dividend - Rs 23 Per Share
+INFY,2026-06-10,300,25.0,7500.0,Dividend - Rs 25 Per Share
+ITC,2024-02-08,1600,6.25,10000.0,Interim Dividend - Rs 6.25 Per Share
+ITC,2024-06-04,1600,7.5,12000.0,Dividend - Rs 7.50 Per Share
+ITC,2025-02-12,1600,6.5,10400.0,Interim Dividend - Rs 6.50 Per Share
+ITC,2025-05-28,1600,7.85,12560.0,Dividend - Rs 7.85 Per Share
+ITC,2026-02-04,1600,6.5,10400.0,Interim Dividend - Rs 6.50 Per Share
+ITC,2026-05-27,1600,8.0,12800.0,Dividend - Rs 8 Per Share
+ONGC,2025-09-04,1925,1.25,2406.25,Dividend - Rs 1.25 Per Share
+ONGC,2025-11-14,1925,6.0,11550.0,Interim Dividend - Rs 6 Per Share
+ONGC,2026-02-18,1925,6.25,12031.25,Interim Dividend - Rs 6.25 Per Share
+RELIANCE,2021-06-11,5,7.0,35.0,Dividend - Rs 7 Per Share
+RELIANCE,2022-08-18,5,8.0,40.0,Dividend - Rs 8 Per Share
+RELIANCE,2023-08-21,5,9.0,45.0,Dividend - Rs 9 Per Share
+RELIANCE,2024-08-19,5,10.0,50.0,Dividend - Rs 10 Per Share
+RELIANCE,2025-08-14,10,5.5,55.0,Dividend - Rs 5.5 Per Share
+RELIANCE,2026-06-05,10,6.0,60.0,Dividend - Rs 6 Per Share
+SBIN,2022-05-25,1500,7.1,10650.0,Dividend - Rs 7.10 Per Share
+SBIN,2026-05-15,750,17.35,13012.500000000002,Dividend - Rs 17.35 Per Share
+TATAPOWER,2023-06-07,3375,2.0,6750.0,Annual General Meeting/Dividend - Rs 2 Per Share
+TATASTEEL,2020-08-06,1500,10.0,15000.0,Dividend - Rs 10 Per Share
+TATASTEEL,2021-06-17,1500,25.0,37500.0,Annual General Meeting/Dividend - Rs 25 Per Share
+TATASTEEL,2022-06-15,225,51.0,11475.0,Annual General Meeting/Dividend - Rs  51 Per Share
+TATASTEEL,2023-06-22,2250,3.6,8100.0,Annual General Meeting/Dividend - Rs 3.60 Per Share
+TATASTEEL,2024-06-21,2250,3.6,8100.0,Dividend - Rs 3.60 Per Share
+TATASTEEL,2025-06-06,2250,3.6,8100.0,Dividend - Rs 3.60 Per Share
+TATASTEEL,2026-06-12,2250,4.0,9000.0,Dividend - Rs 4 Per Share

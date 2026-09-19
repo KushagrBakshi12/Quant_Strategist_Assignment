@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brindco-wheel"
+version = "1.0.0"
+description = "FINAL_BASELINE_V1 — systematic Wheel strategy on NSE single-stock derivatives"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+
+# Ranges the package declares as compatible. The tested-and-frozen versions live
+# in requirements-lock.txt, which is what reproduces the published numbers.
+dependencies = [
+    "pandas>=2.2,<3.1",
+    "numpy>=1.26,<3",
+    "scipy>=1.12,<2",
+    "pyarrow>=15,<24",
+    "requests>=2.31,<3",
+    "matplotlib>=3.8,<4",
+    "tqdm>=4.66,<5",
+    "yfinance>=0.2,<0.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "ruff>=0.6,<0.13",
+    "nbstripout>=0.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+# --strict-markers: an unregistered marker is an error, not a silent no-op.
+# That is the bug class which let reconstruction tests fail instead of skip.
+addopts = "-q --strict-markers --strict-config -ra"
+markers = [
+    "slow: long-running integration test (>10s)",
+    "reconstruction: requires raw/full historical artifacts not bundled in the compact submission",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "W"]
+# E501 (line length) is reported but not enforced: several frozen engine
+# expressions are transcribed from notebooks and rewrapping them obscures
+# their provenance against the source cells.
+ignore = ["E501"]

@@ -1,0 +1,3 @@
+# Runtime dependencies for the reviewer workflow.
+# Pinned to the exact versions that reproduce FINAL_BASELINE_V1.
+-r requirements-lock.txt
