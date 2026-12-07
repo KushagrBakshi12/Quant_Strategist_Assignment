@@ -1,0 +1,215 @@
+"""Production entry point for the frozen FINAL_BASELINE_V1 Wheel."""
+from datetime import datetime
+from pathlib import Path
+import json
+import logging
+import pandas as pd
+import pyarrow.parquet as pq
+
+from .config import Config
+from .baseline_v4 import run_baseline,reconstruct_portfolio_positions
+from .valuation import dividend_ledger,load_contract_marks,mark_positions,daily_nav
+from .economics import (cost_ledger_v4,accrue_cash_yield,margin_daily,capital_utilisation_daily,)
+from .analytics import performance
+from .research_inputs import require_final_inputs,require_research_input,load_required_calendar,final_chain_matches_frozen
+
+ROOT=Path(__file__).resolve().parents[2]
+DATA=ROOT/"data"
+FINAL_CHAIN=DATA/"processed/options/point_in_time_option_chain.parquet"
+FINGERPRINT={"days":1568,"events":896,"gross_nav":28_387_988.25}
+
+
+def require_processed(path,columns,rows=None):
+    if not path.is_file():
+        raise RuntimeError(f"Missing submitted processed artifact: {path}\nRun python3 rebuild_data.py to recover it.")
+    try:
+        parquet=pq.ParquetFile(path)
+        if not set(columns).issubset(parquet.schema.names) or parquet.metadata.num_rows==0:
+            raise ValueError("schema or row count is invalid")
+        if rows is not None and parquet.metadata.num_rows!=rows:
+            raise ValueError(f"expected {rows} rows, found {parquet.metadata.num_rows}")
+    except Exception as exc:
+        raise RuntimeError(f"Invalid submitted processed artifact: {path}: {exc}\nRun python3 rebuild_data.py to recover it.") from exc
+    return path
+
+
+def load_inputs():
+    """Load only stable submitted inputs; never trigger bulk raw downloads."""
+    require_final_inputs(DATA)
+    load_required_calendar(DATA/"metadata/required_raw_sessions.csv","2020-01-01","2026-06-30")
+    require_research_input(DATA/"metadata/corporate_actions/nse_corporate_actions_raw.parquet",
+        ["symbol","series","exDate","recDate","subject","faceVal"],"parquet")
+    chain_path=require_processed(FINAL_CHAIN,["trade_date","symbol","expiry","strike","option_type",
+        "delta","lot_size","is_universe_member","pv_dividends","n_dividends"],rows=257763)
+    if not final_chain_matches_frozen(chain_path):
+        raise RuntimeError(f"Final point-in-time option chain differs from the frozen research fingerprint: {chain_path}")
+    cash_path=require_processed(DATA/"processed/cash_bhavcopy_2020_2026.parquet",
+        ["trade_date","symbol","series","close"],rows=4_032_332)
+    fo_path=require_processed(DATA/"processed/fo_bhavcopy_2020_2026.parquet",
+        ["trade_date","symbol","expiry","strike","option_type","close"],rows=75_608_869)
+    actions_path=require_processed(DATA/"metadata/corporate_actions/corporate_actions.parquet",
+        ["symbol","ex_date","action_type","dividend_per_share"])
+    dividends_path=require_processed(DATA/"processed/dividends_2020_2026.parquet",
+        ["symbol","ex_date","dividend_per_share"])
+    chain=pd.read_parquet(chain_path)
+    if chain.trade_date.min()>pd.Timestamp("2020-03-02") or chain.trade_date.max()<pd.Timestamp("2026-06-30"):
+        raise RuntimeError("Final point-in-time option chain lacks frozen date coverage")
+    if chain.duplicated(["trade_date","symbol","expiry","strike","option_type"]).any():
+        raise RuntimeError("Final point-in-time option chain has duplicate contract keys")
+    market=pd.read_parquet(cash_path)
+    if market.trade_date.min()>pd.Timestamp("2020-03-02") or market.trade_date.max()<pd.Timestamp("2026-06-30"):
+        raise RuntimeError("Canonical CASH lacks frozen date coverage")
+    cash=market.loc[market.series.eq("EQ"),["trade_date","symbol","close"]].copy()
+    actions=pd.read_parquet(actions_path)
+    actions=actions.loc[actions.action_type.isin(["split","bonus"])].copy()
+    rights=pd.read_csv(DATA/"metadata/corporate_actions/option_rights_adjustments.csv",
+        parse_dates=["ex_date","expiry","right_sale_date"])
+    actions=pd.concat([actions,rights],ignore_index=True)
+    dividends=pd.read_parquet(dividends_path)
+    return chain,market,cash,actions,rights,dividends,fo_path
+
+
+def run(
+    output_dir: Path | None = None,
+    cfg: Config | None = None,
+    enforce_fingerprint: bool = True,
+):
+    if cfg is None:
+        cfg = Config()
+    cfg.validate()
+    chain,market,cash,actions,rights,dividends,fo_path=load_inputs()
+    result,calendar=run_baseline(cfg,chain,cash,actions,market)
+    events=pd.DataFrame(result["trade_log"])
+    # Preserve the frozen rights accounting correction from run_final.py.
+    for action in rights.itertuples(index=False):
+        claim=events.event.eq("RIGHTS_ENTITLEMENT_ACCRUED")&events.symbol.eq(action.symbol)
+        if claim.any():
+            events.loc[claim,"rights_theoretical_value"]=(
+                events.loc[claim,"shares"].astype(int)*int(action.rights_denominator)
+                *float(action.theoretical_benefit_per_share))
+    positions=reconstruct_portfolio_positions(events,calendar,sorted(chain.symbol.unique()))
+    div=dividend_ledger(positions,dividends)
+    raw=load_contract_marks(positions,[fo_path])
+    marked,fallback=mark_positions(positions,cash,raw)
+    nav=daily_nav(marked,events,div,cfg.initial_capital)
+    nav["rights_asset_value"]=0.0
+    for event in events.loc[events.event.eq("RIGHTS_ENTITLEMENT_ACCRUED")].itertuples(index=False):
+        sale_date=pd.Timestamp(rights.loc[rights.symbol.eq(event.symbol),"right_sale_date"].iloc[0])
+        nav.loc[nav.trade_date.between(event.trade_date,sale_date,inclusive="left"),
+                "rights_asset_value"]+=float(event.rights_theoretical_value)
+    nav["gross_nav"]+=nav.rights_asset_value
+    costs = cost_ledger_v4(events,market,cfg.slippage_bps,)
+    nav["cost_cashflow"]=nav.trade_date.map(costs.groupby("trade_date").total_cost.sum()).fillna(0.0)
+    nav["cumulative_costs"]=nav.cost_cashflow.cumsum()
+    nav["after_costs_zero_yield"]=nav.gross_nav-nav.cumulative_costs
+    economic=nav.copy()
+    economic["economic_cash"]-=economic.cumulative_costs
+    interest = accrue_cash_yield(
+        economic,
+        annual_rate=0.05,
+        reserved_earns_yield=False,
+        operating_buffer=cfg.initial_capital * cfg.cash_buffer_pct,
+    )
+    nav=nav.merge(interest,on="trade_date",validate="one_to_one")
+    nav["after_costs_fixed_5_percent_scenario"]=nav.after_costs_zero_yield+nav.cumulative_interest
+    margin=margin_daily(marked,nav)
+    capital = capital_utilisation_daily(
+        positions=marked,
+        nav=nav,
+        margin=margin,
+        operating_buffer=cfg.initial_capital * cfg.cash_buffer_pct,
+    )
+    nav=nav.merge(margin[["trade_date","estimated_exchange_margin","delivery_margin",
+        "total_estimated_margin","margin_utilisation"]],on="trade_date",validate="one_to_one")
+    terminal=marked.loc[marked.trade_date.eq(marked.trade_date.max())]
+    calculated=(nav.economic_cash.iloc[-1]+terminal.stock_market_value.sum()
+                +terminal.short_option_market_value.sum()+nav.rights_asset_value.iloc[-1])
+    if abs(calculated-nav.gross_nav.iloc[-1])>1e-6:
+        raise AssertionError("FINAL_BASELINE_V1 terminal accounting does not reconcile")
+    if not marked.loc[marked.option_type.notna(),"option_mark"].notna().all():
+        raise AssertionError("FINAL_BASELINE_V1 has unresolved option marks")
+    if enforce_fingerprint:
+        if(
+            len(calendar) != FINGERPRINT["days"]
+            or len(events) != FINGERPRINT["events"]
+            or abs(nav.gross_nav.iloc[-1] - FINGERPRINT["gross_nav"]) > 0.005
+        ):
+            raise AssertionError("FINAL_BASELINE_V1 frozen strategy fingerprint changed")
+    summary=performance(nav.rename(columns={"gross_nav":"nav"}),"nav")
+    if output_dir is None:
+        if cfg.sizing_mode == "FIXED":
+            run_name = f"final_baseline_v1_{datetime.now():%Y%m%d_%H%M%S}"
+        else:
+            cap_pct = int(round(cfg.max_assignment_pct_per_symbol * 100))
+            run_name = (
+                f"capital_efficient_{cap_pct}pct_"
+                f"{datetime.now():%Y%m%d_%H%M%S}"
+            )
+        output_dir = ROOT / "outputs/runs" / run_name
+    output_dir=Path(output_dir)
+    output_dir.mkdir(parents=True,exist_ok=False)
+    events.to_csv(output_dir/"events.csv",index=False)
+    nav.to_csv(output_dir/"daily_nav.csv",index=False)
+    marked.to_parquet(output_dir/"daily_positions.parquet",index=False)
+    costs.to_csv(output_dir/"costs.csv",index=False)
+    capital.to_csv(output_dir/"capital_utilisation.csv",index=False)
+    div.to_csv(output_dir/"dividends.csv",index=False)
+    (output_dir/"summary.json").write_text(json.dumps({
+        "baseline": (
+            "FINAL_BASELINE_V1"
+            if cfg.sizing_mode == "FIXED"
+            else "CAPITAL_EFFICIENT"
+        ),
+        "sizing_mode": cfg.sizing_mode,
+        "max_assignment_pct_per_symbol": cfg.max_assignment_pct_per_symbol,
+        "starting_capital": cfg.initial_capital,
+        "ending_gross_nav":float(nav.gross_nav.iloc[-1]),"events":len(events),
+        "total_return":float(summary["total_return"]),"cagr":float(summary["cagr"]),
+        "max_drawdown":float(summary["max_drawdown"]),"terminal_reconciliation":float(calculated-nav.gross_nav.iloc[-1]),
+        "strict_prior_option_marks":len(fallback)},indent=2))
+    run_label = (
+        "FINAL_BASELINE_V1"
+        if cfg.sizing_mode == "FIXED"
+        else "CAPITAL_EFFICIENT"
+    )
+
+    logging.info(
+        "%s — gross NAV ₹%s; events %s; output %s",
+        run_label,
+        f"{nav.gross_nav.iloc[-1]:,.2f}",
+        len(events),
+        output_dir,
+    )
+
+    return summary,events,nav,output_dir
+
+
+
+
+if __name__ == "__main__":
+    summary, events, nav, output_dir = run()
+
+    print("\nFINAL_BASELINE_V1")
+    print("=" * 60)
+
+    print(f"Starting capital : ₹{nav['gross_nav'].iloc[0]:,.2f}")
+    print(f"Ending gross NAV : ₹{nav['gross_nav'].iloc[-1]:,.2f}")
+    print(f"Total return     : {summary['total_return']:.2%}")
+    print(f"CAGR             : {summary['cagr']:.2%}")
+    print(f"Max drawdown     : {summary['max_drawdown']:.2%}")
+    print(f"Events           : {len(events)}")
+
+    print("\nECONOMICS")
+    print(f"Transaction costs: ₹{nav['cumulative_costs'].iloc[-1]:,.2f}")
+    print(f"Cash interest    : ₹{nav['cumulative_interest'].iloc[-1]:,.2f}")
+    print(
+        "After-cost NAV  : "
+        f"₹{nav['after_costs_zero_yield'].iloc[-1]:,.2f}"
+    )
+    print(
+        "After-cost + 5% : "
+        f"₹{nav['after_costs_fixed_5_percent_scenario'].iloc[-1]:,.2f}"
+    )
+
+    print("\nOutput folder:")
+    print(output_dir)

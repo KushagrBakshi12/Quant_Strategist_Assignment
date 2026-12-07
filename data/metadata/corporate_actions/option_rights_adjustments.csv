@@ -1,2 +1,0 @@
-symbol,action_type,ex_date,expiry,old_strike,adjusted_strike,old_lot_size,adjusted_lot_size,rights_numerator,rights_denominator,theoretical_benefit_per_share,right_symbol,right_sale_date,source
-BHARTIARTL,rights_option_adjustment,2021-09-27,2021-09-30,640,628.20,1851,1886,1,14,13.626667,AIRTEL-RE,2021-10-05,https://archives.nseindia.com/content/circulars/FAOP49720.pdf

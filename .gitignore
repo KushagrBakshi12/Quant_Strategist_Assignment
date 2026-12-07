@@ -29,3 +29,8 @@ venv/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Code-only archival branch
+data/metadata/
+data/processed/
+data/raw/

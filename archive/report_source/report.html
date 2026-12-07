@@ -1,0 +1,598 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Systematic Options — The Wheel Strategy on NSE Derivatives</title>
+<style>
+@page {
+    size: A4;
+    margin: 12mm 14mm 14mm 14mm;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f2933;
+    background: white;
+}
+
+body {
+    max-width: 100%;
+    margin: 0;
+    font-size: 8.6pt;
+    line-height: 1.32;
+}
+
+h1 {
+    font-size: 21pt;
+    line-height: 1.15;
+    margin: 0 0 8px 0;
+    color: #111827;
+}
+
+h2 {
+    font-size: 13.5pt;
+    line-height: 1.2;
+    margin: 16px 0 7px 0;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #cbd5e1;
+    color: #111827;
+    break-after: avoid;
+}
+
+h3 {
+    font-size: 10.5pt;
+    line-height: 1.2;
+    margin: 11px 0 5px 0;
+    color: #1f2937;
+    break-after: avoid;
+}
+
+p {
+    margin: 0 0 6px 0;
+    text-align: justify;
+    orphans: 3;
+    widows: 3;
+}
+
+strong {
+    color: #111827;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 7px 0 10px 0;
+    font-size: 7.7pt;
+    break-inside: avoid;
+}
+
+th {
+    background: #eef2f6;
+    font-weight: 700;
+    text-align: left;
+}
+
+th, td {
+    border: 1px solid #cbd5e1;
+    padding: 4px 5px;
+    vertical-align: top;
+}
+
+td:not(:first-child),
+th:not(:first-child) {
+    text-align: right;
+}
+
+img {
+    display: block;
+    max-width: 92%;
+    max-height: 112mm;
+    width: auto;
+    height: auto;
+    margin: 7px auto 10px auto;
+    break-inside: avoid;
+}
+
+blockquote {
+    margin: 8px 0;
+    padding: 7px 10px;
+    border-left: 3px solid #64748b;
+    background: #f8fafc;
+    font-size: 7.8pt;
+    break-inside: avoid;
+}
+
+ol, ul {
+    margin-top: 4px;
+    margin-bottom: 6px;
+    padding-left: 20px;
+}
+
+li {
+    margin-bottom: 2px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #cbd5e1;
+    margin: 12px 0;
+}
+
+h1 + p {
+    margin-top: 5px;
+}
+
+@media print {
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    h1, h2, h3, table, img, blockquote {
+        break-inside: avoid;
+    }
+}
+
+</style>
+</head>
+<body>
+<h1>Systematic Options: The Wheel Strategy on NSE Derivatives</h1>
+<p><strong>Quantitative Strategist Take-Home Assignment</strong><br />
+<strong>Brindco</strong><br />
+<strong>Backtest Period:</strong> 2 March 2020 – 30 June 2026<br />
+<strong>Initial Capital:</strong> ₹2.00 crore</p>
+<h2>1. Executive Summary</h2>
+<p>This report evaluates a systematic, cash-secured Wheel strategy on liquid NSE single-stock derivatives over 2 March 2020 to 30 June 2026, starting with ₹2.00 crore. The implementation explicitly models physical settlement, historical lot sizes, point-in-time stock selection, assignment reserves, estimated exchange margins, transaction costs, dividends and corporate actions. The objective is not merely to measure option-premium income, but to assess whether the Wheel delivers attractive risk-adjusted returns after accounting for the capital and tail risk embedded in short-option exposure.</p>
+<p>The baseline strategy generated an after-cost terminal NAV of ₹2.83 crore, equivalent to a 41.42% total return and 5.63% CAGR. Annualised volatility was 5.01%, the Sharpe ratio was 1.14, and maximum drawdown was -9.72%. Over the same period, NIFTY 50 TRI produced a 14.17% CAGR with a -32.55% maximum drawdown, while a point-in-time buy-and-hold portfolio of the strategy's selected stock universe produced a 15.27% CAGR with a -43.03% maximum drawdown. The Wheel therefore materially reduced realised volatility and drawdown, but substantially underperformed both equity benchmarks in absolute return.</p>
+<p>Capital utilisation is central to this result. The conservative one-lot baseline deployed only 30.04% of capital on average, with average capital commitment of 34.02%. A controlled capital-efficient variant, allowing assignment exposure of up to 10% of initial capital per stock while retaining cash security at entry, increased after-cost CAGR to 8.05%, but volatility rose to 11.96% and maximum drawdown deteriorated to -32.09%. This indicates that much of the baseline's defensive profile is a consequence of conservative sizing and idle capital rather than option premium generation alone.</p>
+<p>Across 245 cash-secured put cycles, 57 resulted in assignment. The strategy subsequently sold 200 covered calls and recorded 47 call-away events. Total option premium collected was ₹41.40 lakh, with a premium-capture ratio of 76.01%. Of 233 completed cycles, 232 were profitable on the defined gross cycle basis; however, this 99.57% gross completed-cycle win rate masks asymmetric outcomes. The average winning cycle generated approximately ₹30,421, while the single losing completed cycle lost approximately ₹5.81 lakh, and the longest completed cycle remained open for 1,494 days. The Wheel therefore exhibits the characteristic profile of frequent premium gains combined with infrequent but potentially large losses and prolonged capital trapping following assignment.</p>
+<p>The March 2020 sell-off illustrates the tail mechanism directly. The baseline reached its -9.72% maximum drawdown on 23 March 2020 while holding no assigned shares; the loss arose from mark-to-market deterioration across ten short cash-secured puts before physical assignment. Short-option liability reached approximately ₹20.49 lakh while India VIX was approximately 71.99. Thus, cash security protects settlement capacity but does not eliminate pre-assignment mark-to-market risk.</p>
+<p>Sensitivity analysis does not materially alter the conclusion. Lower-delta contracts reduced assignments and drawdown modestly at the expense of return, while higher-delta contracts generated more premium and assignments without improving portfolio-level performance. Reasonable slippage assumptions between 2.5 and 10 basis points had little effect on headline results. The 25-delta specification is retained as the pre-specified baseline rather than selected ex post as an optimum.</p>
+<p>Overall, the evidence supports viewing the Wheel as a conservative option-overlay framework rather than a superior standalone equity-return engine. Its principal benefits in this implementation are lower realised volatility, shallower drawdowns and systematic premium harvesting; its costs are lower capital efficiency, capped upside after assignment, exposure to short-option tail risk and the possibility of capital remaining tied to impaired stocks for extended periods. Part B extends the framework to a cash-settled NIFTY implementation using futures to create synthetic post-assignment exposure, with explicit treatment of futures rolls, variation margin and settlement timing.</p>
+<h2>2. Data, Universe &amp; Backtest Design</h2>
+<h3>2.1 Data and Test Period</h3>
+<p>The historical test covers 2 March 2020 to 30 June 2026 across 1,568 NSE trading sessions. Daily equity and derivatives data were reconstructed from publicly available NSE archives. The pipeline handles the NSE archive-format transition from legacy bhavcopies to UDiFF files in July 2024 and standardises both regimes into common research datasets.</p>
+<p>The equity dataset uses unadjusted historical prices so that splits, bonuses and other corporate actions can be modelled explicitly rather than embedded retrospectively in the price series. Historical derivatives data retain contract-level expiry, strike, option type, settlement/close prices, open interest, volume and underlying-price information. Historical lot-size regimes are applied rather than using current lot sizes retrospectively.</p>
+<p>Corporate actions, including splits, bonuses, dividends and relevant rights events, are incorporated explicitly. This treatment is also applied to the selected-universe buy-and-hold benchmark to prevent mechanical price changes following splits or bonuses from appearing as economic losses.</p>
+<h3>2.2 Point-in-Time Stock Universe</h3>
+<p>The strategy operates on a dynamic universe of liquid NSE single-stock derivatives rather than selecting stocks using information available only at the end of the sample. Eligibility is determined annually using the prescribed liquidity and tradability filters, after which ten stocks are selected for that year's new Wheel entries. Across the full test, 18 unique stocks entered the portfolio.</p>
+<p>Universe membership governs new cycle initiation only. An existing Wheel cycle is not forcibly liquidated when a stock subsequently leaves the annual universe; assigned stock and its covered-call sequence continue until the cycle reaches its natural exit. This avoids introducing artificial exits that would not follow from the strategy's trading rules.</p>
+<h3>2.3 Baseline Wheel Rules</h3>
+<p>The baseline begins with ₹2.00 crore and uses one eligible option lot per stock. New positions use monthly options with 20–35 calendar days to expiry. Cash-secured puts target an absolute delta of 0.25, with an acceptable range of 0.20–0.30, and covered calls use the corresponding positive-delta specification. Only out-of-the-money strikes are eligible. If no contract satisfies the required rules, the strategy skips the entry rather than relaxing the specification retrospectively.</p>
+<p>An in-the-money put at expiry is treated as physical assignment into the underlying shares. The strategy then sells covered calls against the assigned position. An in-the-money covered call results in physical delivery of the shares and completion of the Wheel cycle, after which a new cash-secured-put cycle may begin on a subsequent eligible session. No expiry-day close and same-day reopening is permitted.</p>
+<p>For covered-call strike selection, the effective stock cost basis is defined as the assignment strike less cumulative net option premium per share attributable to the cycle. This prevents the implementation from systematically selling calls below the economically adjusted acquisition basis merely to maximise premium turnover.</p>
+<h3>2.4 Capital, Margin and Trading Frictions</h3>
+<p>Cash-secured puts reserve the full amount required to purchase the underlying shares if assigned. A ₹10 lakh operating-cash buffer is maintained separately. Exchange margin is approximated using a documented SPAN-like framework incorporating exposure margin and additional physical-delivery margin near expiry. These estimates are intended to represent realistic capital constraints, but they are not claimed to reproduce historical NSE SPAN files exactly.</p>
+<p>The backtest includes brokerage, exchange transaction charges, SEBI fees, GST, stamp duty, applicable securities transaction tax and a baseline slippage assumption of 5 basis points. Dividends received on assigned shares are credited to portfolio cash.</p>
+<p>Idle capital earns 0% in the primary strategy result. A separate scenario applies an assumed 5% annual cash yield solely to illustrate the effect of cash management; this is not treated as Wheel alpha and is kept separate from the core strategy results.</p>
+<h2>3. Strategy Mechanics &amp; Implementation</h2>
+<h3>3.1 Wheel State Machine</h3>
+<p>The strategy is implemented as a state machine that tracks each stock independently through the Wheel lifecycle:</p>
+<p><strong>Cash → Short Put → Assigned Stock → Covered Call → Called Away → Cash</strong></p>
+<p>A stock in the cash state may initiate a new cash-secured put when an eligible contract is available and sufficient capital can be reserved. If the put expires out of the money, the premium is retained and the stock returns to the cash state. If the put expires in the money, physical settlement is simulated and the required shares are purchased at the strike price.</p>
+<p>Once assigned, the strategy retains the shares and searches for an eligible covered call. An out-of-the-money call expiry leaves the shares in the portfolio and permits another covered call to be written. An in-the-money call results in physical delivery at the strike price and terminates the cycle.</p>
+<h3>3.2 Valuation and Accounting</h3>
+<p>Portfolio NAV is marked daily rather than recognising profits only when trades close. Assigned shares are valued at the prevailing underlying close, while open option liabilities are marked using the corresponding historical contract price. Where an exact option observation is unavailable, valuation uses a strict-prior observation rather than future information.</p>
+<p>The accounting framework separately tracks economic cash, stock market value, short-option liabilities, assignment reserves, dividends, transaction costs and estimated margin. Terminal positions remain marked as assets or liabilities rather than being artificially closed solely to simplify performance reporting.</p>
+<p>This treatment is particularly important for the Wheel because cash security does not make a short put economically riskless. A put can generate a substantial mark-to-market loss before assignment, while an assigned stock can remain below its acquisition basis for an extended period.</p>
+<h3>3.3 Execution Discipline</h3>
+<p>All trading decisions use information available on or before the relevant decision date. Contract selection is based on contemporaneous option-chain observations, historical lot sizes and the applicable point-in-time universe. Expiry settlement is processed before any subsequent cycle is initiated, preventing same-day expiry outcomes from being used to create a new position retrospectively.</p>
+<p>The implementation therefore prioritises conservative accounting and executable sequencing over maximising simulated trade frequency. Missing or ineligible contracts result in skipped opportunities rather than synthetic fills.</p>
+<h2>4. Performance Results</h2>
+<h3>4.1 Portfolio-Level Performance</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Wheel — After Costs</th>
+<th style="text-align: right;">NIFTY 50 TRI</th>
+<th style="text-align: right;">Selected-Universe Buy &amp; Hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terminal NAV</td>
+<td style="text-align: right;">₹2.83 cr</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Total Return</td>
+<td style="text-align: right;">41.42%</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>CAGR</td>
+<td style="text-align: right;">5.63%</td>
+<td style="text-align: right;">14.17%</td>
+<td style="text-align: right;">15.27%</td>
+</tr>
+<tr>
+<td>Annualised Volatility</td>
+<td style="text-align: right;">5.01%</td>
+<td style="text-align: right;">17.98%</td>
+<td style="text-align: right;">22.08%</td>
+</tr>
+<tr>
+<td>Sharpe Ratio</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">0.77</td>
+</tr>
+<tr>
+<td>Sortino Ratio</td>
+<td style="text-align: right;">1.55</td>
+<td style="text-align: right;">1.15</td>
+<td style="text-align: right;">1.03</td>
+</tr>
+<tr>
+<td>Maximum Drawdown</td>
+<td style="text-align: right;">-9.72%</td>
+<td style="text-align: right;">-32.55%</td>
+<td style="text-align: right;">-43.03%</td>
+</tr>
+<tr>
+<td>Calmar Ratio</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">0.35</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Growth of ₹2 Crore" src="figures/growth_of_capital.png" /></p>
+<p>The Wheel produced materially lower absolute returns than both equity benchmarks. Its distinguishing feature was instead the compression of realised volatility and drawdown. The after-cost strategy's annualised volatility of 5.01% was less than one-third of the NIFTY 50 TRI's volatility, while maximum drawdown remained below 10%.</p>
+<p>The higher Sharpe and Calmar ratios should therefore not be interpreted as evidence that the Wheel dominated passive equity exposure. They reflect a different risk allocation: substantial cash holdings, cash-secured option exposure and intermittent ownership of assigned equities. Investors seeking maximum long-run equity participation would have sacrificed significant upside under this implementation.</p>
+<h3>4.2 Gross, After-Cost and Cash-Yield Views</h3>
+<p>Before transaction costs, the strategy ended at approximately ₹2.84 crore, corresponding to a 5.69% CAGR. After transaction costs, terminal NAV declined to approximately ₹2.83 crore and CAGR to 5.63%.</p>
+<p>Because the baseline retains substantial idle cash, an additional illustrative scenario applies a 5% annual yield to unused cash. Under this assumption, terminal NAV rises to approximately ₹3.45 crore and CAGR to 8.98%, with annualised volatility of 4.74% and maximum drawdown of -9.54%.</p>
+<p>This scenario is economically relevant for a cash-secured strategy but is not included in the primary Wheel return. The incremental return comes from the assumed yield on idle collateral, not from the option strategy itself.</p>
+<h2>5. Drawdown &amp; Stress Behaviour</h2>
+<p>The strategy's worst drawdown occurred during the COVID-19 market shock. Portfolio NAV peaked on 3 March 2020 and reached its trough on 23 March 2020, before recovering its previous high on 26 August 2020.</p>
+<p><img alt="Drawdown Comparison" src="figures/drawdown_comparison.png" /></p>
+<p>At the trough, the portfolio had ten open short puts and no assigned stock positions. This is important because it demonstrates that the Wheel's principal short-term tail risk can arise before physical assignment.</p>
+<table>
+<thead>
+<tr>
+<th>Stress Metric — 23 March 2020</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gross NAV</td>
+<td style="text-align: right;">₹1.81 cr</td>
+</tr>
+<tr>
+<td>Drawdown</td>
+<td style="text-align: right;">-9.72%</td>
+</tr>
+<tr>
+<td>Open short puts</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>Assigned stock positions</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Short-option liability</td>
+<td style="text-align: right;">₹20.49 lakh</td>
+</tr>
+<tr>
+<td>Assignment reserve</td>
+<td style="text-align: right;">₹58.21 lakh</td>
+</tr>
+<tr>
+<td>Estimated exchange margin</td>
+<td style="text-align: right;">₹10.77 lakh</td>
+</tr>
+<tr>
+<td>Estimated delivery margin</td>
+<td style="text-align: right;">₹11.64 lakh</td>
+</tr>
+<tr>
+<td>Estimated total margin</td>
+<td style="text-align: right;">₹22.41 lakh</td>
+</tr>
+<tr>
+<td>India VIX</td>
+<td style="text-align: right;">71.99</td>
+</tr>
+</tbody>
+</table>
+<p>Cash security ensured that the strategy retained the resources necessary to accept physical delivery, but it did not prevent option liabilities from expanding sharply as spot prices fell and implied volatility increased. The drawdown therefore represents genuine short-option mark-to-market risk rather than a settlement-capacity failure.</p>
+<p>This distinction is relevant when comparing the Wheel with strategies that describe cash-secured puts as low-risk income trades. The cash reserve reduces leverage and default risk, but the economic exposure remains materially long-equity and short-volatility.</p>
+<h2>6. Wheel Diagnostics &amp; P&amp;L Attribution</h2>
+<h3>6.1 P&amp;L Attribution</h3>
+<p><img alt="P&amp;L Attribution" src="figures/pnl_attribution.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th style="text-align: right;">Approximate Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Put premium collected</td>
+<td style="text-align: right;">₹23.94 lakh</td>
+</tr>
+<tr>
+<td>Call premium collected</td>
+<td style="text-align: right;">₹17.47 lakh</td>
+</tr>
+<tr>
+<td>Total option premium</td>
+<td style="text-align: right;">₹41.40 lakh</td>
+</tr>
+<tr>
+<td>Stock delivery + terminal stock P&amp;L</td>
+<td style="text-align: right;">₹38.60 lakh</td>
+</tr>
+<tr>
+<td>Dividends</td>
+<td style="text-align: right;">₹4.05 lakh</td>
+</tr>
+<tr>
+<td>Transaction costs</td>
+<td style="text-align: right;">~₹1.03 lakh</td>
+</tr>
+</tbody>
+</table>
+<p>The premium-capture ratio was 76.01%, indicating that a meaningful portion of gross premium was subsequently surrendered through option settlement losses and adverse movements associated with the Wheel lifecycle.</p>
+<p>The results also show that the strategy is not economically reducible to premium harvesting. Assigned-stock performance and the timing of eventual call-away events materially affect realised outcomes.</p>
+<h3>6.2 Cycle Diagnostics</h3>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cash-secured puts sold</td>
+<td style="text-align: right;">245</td>
+</tr>
+<tr>
+<td>Put assignments</td>
+<td style="text-align: right;">57</td>
+</tr>
+<tr>
+<td>Put assignment rate</td>
+<td style="text-align: right;">23.27%</td>
+</tr>
+<tr>
+<td>Covered calls sold</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr>
+<td>Call-away events</td>
+<td style="text-align: right;">47</td>
+</tr>
+<tr>
+<td>Completed cycles</td>
+<td style="text-align: right;">233</td>
+</tr>
+<tr>
+<td>Profitable completed cycles</td>
+<td style="text-align: right;">232</td>
+</tr>
+<tr>
+<td>Gross completed-cycle win rate</td>
+<td style="text-align: right;">99.57%</td>
+</tr>
+<tr>
+<td>Average winning cycle</td>
+<td style="text-align: right;">~₹30,421</td>
+</tr>
+<tr>
+<td>Largest / only losing completed cycle</td>
+<td style="text-align: right;">~-₹5.81 lakh</td>
+</tr>
+<tr>
+<td>Longest completed cycle</td>
+<td style="text-align: right;">1,494 days</td>
+</tr>
+</tbody>
+</table>
+<p>The very high completed-cycle win rate should not be interpreted as evidence of negligible risk. First, the cycle statistic is gross of transaction costs and dividends by construction. Second, the payoff distribution is highly asymmetric: many small premium-driven gains coexist with the possibility of a much larger loss. Third, a position can remain assigned for years before a cycle is completed.</p>
+<p>The 1,494-day longest cycle is therefore as informative as the win rate. It captures a central economic weakness of the Wheel: an impaired underlying can trap capital for an extended period while the strategy repeatedly attempts to monetise recovery through covered calls.</p>
+<h2>7. Capital Utilisation &amp; Capital-Efficient Variant</h2>
+<p>The conservative baseline's low volatility is inseparable from its low capital utilisation.</p>
+<p><img alt="Capital Utilisation" src="figures/capital_utilisation.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Capital Metric</th>
+<th style="text-align: right;">Baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average capital utilisation</td>
+<td style="text-align: right;">30.04%</td>
+</tr>
+<tr>
+<td>Median capital utilisation</td>
+<td style="text-align: right;">28.68%</td>
+</tr>
+<tr>
+<td>Peak capital utilisation</td>
+<td style="text-align: right;">42.53%</td>
+</tr>
+<tr>
+<td>Average capital commitment</td>
+<td style="text-align: right;">34.02%</td>
+</tr>
+<tr>
+<td>Average deployed capital</td>
+<td style="text-align: right;">~₹76.32 lakh</td>
+</tr>
+<tr>
+<td>Average idle cash</td>
+<td style="text-align: right;">~₹1.68 crore</td>
+</tr>
+<tr>
+<td>Average put assignment reserve</td>
+<td style="text-align: right;">~₹23.23 lakh</td>
+</tr>
+<tr>
+<td>Average estimated margin</td>
+<td style="text-align: right;">~₹7.79 lakh</td>
+</tr>
+</tbody>
+</table>
+<p>To test whether the baseline was excessively conservative, a capital-efficient variant was evaluated. The variant scales eligible entries while maintaining cash security and caps potential assignment exposure per stock at 10% of initial portfolio capital.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">Capital-Efficient Variant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terminal NAV</td>
+<td style="text-align: right;">₹2.83 cr</td>
+<td style="text-align: right;">₹3.24 cr</td>
+</tr>
+<tr>
+<td>CAGR</td>
+<td style="text-align: right;">5.63%</td>
+<td style="text-align: right;">8.05%</td>
+</tr>
+<tr>
+<td>Annualised Volatility</td>
+<td style="text-align: right;">5.01%</td>
+<td style="text-align: right;">11.96%</td>
+</tr>
+<tr>
+<td>Sharpe Ratio</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">0.71</td>
+</tr>
+<tr>
+<td>Maximum Drawdown</td>
+<td style="text-align: right;">-9.72%</td>
+<td style="text-align: right;">-32.09%</td>
+</tr>
+<tr>
+<td>Average Capital Utilisation</td>
+<td style="text-align: right;">30.04%</td>
+<td style="text-align: right;">48.67%</td>
+</tr>
+<tr>
+<td>Maximum Assignment Exposure / Stock</td>
+<td style="text-align: right;">One lot</td>
+<td style="text-align: right;">10% of initial capital</td>
+</tr>
+</tbody>
+</table>
+<p>The variant increases absolute return but gives back much of the baseline's defensive advantage. This reinforces the conclusion that the baseline's attractive drawdown profile is partly a sizing result. Increasing exposure does not simply scale premium income; it also concentrates assignment and equity-market risk.</p>
+<h2>8. Robustness &amp; Sensitivity</h2>
+<p>The principal strategy sensitivity varies the target absolute delta while keeping the remaining framework unchanged.</p>
+<p><img alt="Delta Sensitivity" src="figures/delta_sensitivity.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th style="text-align: right;">After-Cost CAGR</th>
+<th style="text-align: right;">Volatility</th>
+<th style="text-align: right;">Sharpe</th>
+<th style="text-align: right;">Max Drawdown</th>
+<th style="text-align: right;">Assignment Rate</th>
+<th style="text-align: right;">Premium Collected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20Δ</td>
+<td style="text-align: right;">5.18%</td>
+<td style="text-align: right;">4.92%</td>
+<td style="text-align: right;">1.07</td>
+<td style="text-align: right;">-8.92%</td>
+<td style="text-align: right;">18.99%</td>
+<td style="text-align: right;">₹34.99 lakh</td>
+</tr>
+<tr>
+<td>25Δ baseline</td>
+<td style="text-align: right;">5.63%</td>
+<td style="text-align: right;">5.01%</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">-9.72%</td>
+<td style="text-align: right;">23.27%</td>
+<td style="text-align: right;">₹41.40 lakh</td>
+</tr>
+<tr>
+<td>30Δ</td>
+<td style="text-align: right;">4.99%</td>
+<td style="text-align: right;">5.17%</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">-9.99%</td>
+<td style="text-align: right;">29.73%</td>
+<td style="text-align: right;">₹51.85 lakh</td>
+</tr>
+</tbody>
+</table>
+<p>Moving from 20Δ to 30Δ increased premium collection and assignment frequency, but did not improve after-cost CAGR. The 30Δ strategy collected approximately ₹16.86 lakh more premium than the 20Δ strategy while producing a lower CAGR and slightly worse maximum drawdown. Premium collected is therefore not a sufficient measure of strategy quality.</p>
+<p>The 25Δ baseline produced the strongest portfolio result among these three tested specifications, but the evidence is insufficient to label it structurally optimal. It remains the baseline because it was the pre-specified central parameter rather than because the sample was searched for the best-performing delta.</p>
+<p>Slippage sensitivity was comparatively small. Moving the slippage assumption from 2.5 basis points to 10 basis points changed total estimated costs only from approximately ₹1.02 lakh to ₹1.05 lakh and left headline portfolio statistics nearly unchanged. This reflects the strategy's relatively low trading frequency rather than an assumption that execution quality is irrelevant.</p>
+<h2>9. Part B — Synthetic NIFTY Wheel</h2>
+<h3>9.1 Motivation and Structural Difference</h3>
+<p>A direct index Wheel cannot replicate the single-stock implementation because NIFTY options are cash settled rather than physically settled into index units. An in-the-money short NIFTY put therefore creates a cash settlement obligation but does not deliver the underlying index.</p>
+<p>To preserve the economic logic of the Wheel, the post-put "assigned" state is represented synthetically using a long NIFTY futures position. The futures contract provides the directional index exposure that physical shares provide in the single-stock implementation, after which covered calls can be written against that exposure.</p>
+<h3>9.2 Proposed State Machine</h3>
+<p>The synthetic lifecycle is:</p>
+<p><strong>Cash / Collateral → Short NIFTY Put → Cash Settlement → Long NIFTY Future → Short NIFTY Call → Call Settlement → Close Future → Cash / Collateral</strong></p>
+<p>The base design sells an out-of-the-money monthly NIFTY put targeting approximately 25 absolute delta. If the put expires out of the money, the premium is retained and the strategy remains in cash. If it expires in the money, the option is cash settled and a matched long NIFTY future is established on the next executable session.</p>
+<p>Option settlement and futures establishment are treated as separate events. The model does not assume that the expiry settlement price can also be used as an executable futures entry price.</p>
+<p>While the synthetic long is held, the future is marked daily through variation margin and an out-of-the-money NIFTY call is sold against the exposure. If the call expires out of the money, the future is retained and another eligible call may subsequently be written. If the call expires in the money, the call is cash settled and the future is closed on the next executable session. The strategy then returns to cash.</p>
+<h3>9.3 Futures Expiry and Roll Mechanics</h3>
+<p>Unlike assigned equity, a futures position has a finite maturity. If the synthetic long position survives until futures expiry, the expiring contract must be closed and the next eligible monthly future opened.</p>
+<p>A futures roll may also become necessary while a covered call remains outstanding. In this case, the short call is left unchanged while the expiring future is closed and replaced with the next eligible futures contract. The strategy therefore remains in the covered-call state, with the new futures contract continuing to provide the matched long-index exposure.</p>
+<p>The roll is modelled as two separate executable transactions rather than as a continuous back-adjusted futures series: the expiring future is closed and the next contract is opened. This preserves the actual roll basis, transaction costs and slippage associated with maintaining exposure.</p>
+<p>Contract quantities must remain matched across the option and futures legs according to the applicable historical NIFTY lot size.</p>
+<h3>9.4 Capital and Risk Considerations</h3>
+<p>The capital framework differs materially from the single-stock Wheel. There is no requirement to reserve the full cash amount necessary to purchase an index following option assignment because the index option is cash settled and subsequent exposure is established through futures.</p>
+<p>Instead, sizing must account for option margin, futures initial margin, variation-margin liquidity, expiry-related margin requirements and any verified portfolio offsets. Economic notional remains an important sizing constraint even where exchange margin is substantially below the underlying index notional.</p>
+<p>The synthetic construction replaces single-stock idiosyncratic and prolonged physical-assignment risk with a different set of exposures: broad-market beta, futures basis and roll risk, daily variation-margin funding requirements, contract-expiry mismatch, lot-size granularity and the overnight timing gap between option settlement and establishment or closure of the futures position.</p>
+<p>Monthly NIFTY options are retained as the base design for comparability with Part A. Weekly options could alter premium frequency and gamma exposure, but are treated as an alternative specification rather than assumed to be superior.</p>
+<h3>9.5 Mechanical Validation</h3>
+<p>The Part B design was implemented as a deterministic state-transition model and subjected to targeted mechanical tests rather than presented as an additional historical performance backtest. The tests cover out-of-the-money put expiry, put settlement followed by futures establishment, covered-call expiry, call settlement and future closure, futures rolls as separate close and open transactions—including rolls while a short call remains outstanding—lot consistency, transaction costs, invalid-entry protection, accounting reconciliation and the prohibition on same-day automatic future establishment following settlement.</p>
+<p>This validates the proposed accounting and sequencing mechanics while avoiding the introduction of a second large historical-data exercise whose assumptions would not be directly comparable with the completed Part A backtest.</p>
+<h2>10. Limitations, Reproducibility &amp; Conclusion</h2>
+<h3>10.1 Limitations and Remaining Biases</h3>
+<p>Several limitations remain despite the conservative implementation.</p>
+<p>First, the backtest uses daily data rather than intraday quotes. Contract selection and valuation therefore cannot reproduce intraday bid-ask dynamics, path-dependent margin calls or execution at specific times of day.</p>
+<p>Second, historical exchange margin is approximated rather than reconstructed from daily NSE SPAN parameter files. The model separately tracks assignment reserves and estimated delivery margin, but actual broker- and exchange-level margin requirements could differ.</p>
+<p>Third, option execution uses historical end-of-day observations with an explicit slippage overlay rather than contemporaneous executable bid and ask quotes. Liquidity filters reduce but do not eliminate this source of execution uncertainty.</p>
+<p>Fourth, the annual stock universe is constructed point in time from the available historical liquidity data, but the underlying data source itself may not perfectly reproduce every historical eligibility decision made by the exchange. Existing cycles are allowed to continue after universe removal, which avoids forced survivorship exits but can retain exposure to deteriorating names.</p>
+<p>Fifth, dividend and corporate-action handling is explicit but remains dependent on the completeness and timing accuracy of the public historical records used in the reconstruction.</p>
+<p>Finally, the 2020–2026 period contains an unusually large pandemic shock followed by a strong equity recovery. The results should therefore be interpreted as evidence from one economically diverse historical sample rather than as a forecast of future Wheel performance.</p>
+<h3>10.2 Reproducibility</h3>
+<p>The accompanying repository contains the research code, frozen research inputs required for the final strategy run, backtest engine, sensitivity framework, Part B state-machine implementation, tests and generated output tables. The workflow is designed so that the reported baseline can be reproduced without re-downloading the full raw NSE derivatives archive.</p>
+<p>Large raw and intermediate market-data files are excluded from the submission repository. The data-reconstruction pipeline is documented separately for auditability, while compact frozen inputs required for the final portfolio and sensitivity runs are retained with semantic integrity checks.</p>
+<p>The final baseline runner and sensitivity runner provide the principal reproducibility entry points. Automated tests cover core Wheel mechanics, settlement sequencing, accounting identities, frozen-input integrity and the synthetic NIFTY state transitions described in Part B.</p>
+<h3>10.3 Conclusion</h3>
+<p>The systematic Wheel tested here achieved its strongest result not through superior absolute return, but through risk compression. The baseline converted a volatile equity and short-option exposure into a portfolio with 5.63% after-cost CAGR, 5.01% annualised volatility and a -9.72% maximum drawdown, compared with materially higher returns but substantially larger volatility and drawdowns for the equity benchmarks.</p>
+<p>The analysis also shows why headline option statistics can be misleading. A 99.57% gross completed-cycle win rate coexisted with a single loss of approximately ₹5.81 lakh and a cycle lasting more than four years. Likewise, collecting more premium at higher delta did not translate into higher portfolio CAGR. The relevant unit of analysis is therefore the fully marked, capital-constrained portfolio rather than premium income or trade win rate in isolation.</p>
+<p>The strategy's conservative sizing left significant capital idle. Increasing capital utilisation improved absolute return but materially increased drawdown, while an assumed yield on idle collateral improved portfolio economics without changing the underlying Wheel edge. Capital management is therefore a first-order component of the strategy rather than a secondary implementation detail.</p>
+<p>Part B shows that the same economic intuition can be extended to NIFTY, but only by recognising that cash-settled index options require a different post-settlement state. A long futures position can synthetically replace assigned shares, provided that variation margin, futures expiry, basis risk, contract rolls and settlement timing are modelled explicitly.</p>
+<p>Taken together, the results support the Wheel as a systematic framework for harvesting option premium while controlling exposure through conservative collateralisation and state-dependent position management. They do not support treating the strategy as a replacement for passive equity exposure when the objective is maximum long-run capital appreciation.</p>
+<h2>References</h2>
+<ol>
+<li>National Stock Exchange of India — historical cash-market and derivatives bhavcopy archives.</li>
+<li>NSE Clearing — equity-derivatives settlement and margin framework.</li>
+<li>NSE contract specifications — stock and index derivatives, lot sizes and expiry conventions.</li>
+<li>India VIX historical data — National Stock Exchange of India.</li>
+<li>NIFTY 50 Total Return Index historical data — NSE Indices.</li>
+</ol>
+</body>
+</html>
